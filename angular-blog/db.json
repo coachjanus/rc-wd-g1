@@ -1,0 +1,53 @@
+{
+    "posts": [
+        {
+            "id": 1,
+            "title": "Знайомство з httpResource в Angular",
+            "excerpt": "Новий реактивний спосіб отримання даних на базі сигналів.",
+            "category": "Angular",
+            "content": "Повний текст статті про httpResource та роботу з сигналами...",
+            "date": "2026-11-20T10:00:00.000Z",
+            "author": "Олена Коваленко",
+            "imageUrl": "assets/images/picture1.jpg",
+            "likesCount": 12,
+            "isLiked": false
+        },
+        {
+            "id": 2,
+            "title": "Типізація в сучасному TypeScript",
+            "excerpt": "Корисні патерни для чистого коду у великих застосунках.",
+            "category": "TypeScript",
+            "content": "Детальний розбір утилітних типів, satisfies та звуження типів...",
+            "date": "2026-11-25T14:30:00.000Z",
+            "author": "Максим Бондаренко",
+            "imageUrl": "assets/images/picture2.jpg",
+            "likesCount": 7,
+            "isLiked": false
+        },
+        {
+            "id": 3,
+            "title": "Корисні патерни",
+            "excerpt": "Корисні патерни для чистого коду у великих застосунках.",
+            "category": "TypeScript",
+            "content": "Детальний розбір утилітних типів, satisfies та звуження типів...",
+            "date": "2026-11-25T14:30:00.000Z",
+            "author": "Максим Бондаренко",
+            "imageUrl": "assets/images/picture3.jpg",
+            "likesCount": 22,
+            "isLiked": false
+        },
+        {
+            "id": 4,
+            "title": "Детальний розбір утилітних типів",
+            "excerpt": "Корисні патерни для чистого коду у великих застосунках.",
+            "category": "TypeScript",
+            "content": "Детальний розбір утилітних типів, satisfies та звуження типів...",
+            "date": "2026-11-25T14:30:00.000Z",
+            "author": "Максим Бондаренко",
+            "imageUrl": "assets/images/picture4.jpg",
+            "likesCount": 17,
+            "isLiked": false
+        }
+
+    ]
+}

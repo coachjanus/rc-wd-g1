@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 import { Post } from '../../core/models/post';
 
 // Для форматування дати ми перенесемо DatePipe сюди.
-import { DatePipe, DecimalPipe, SlicePipe, TitleCasePipe } from '@angular/common';
+import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
 import { ArticleBadge } from '../article-badge/article-badge';
 
 import { Selected } from '../../../../shared/directives/selected';
@@ -13,7 +13,7 @@ import { TimeAgoPipe } from "../../../../shared/pipes/time-ago-pipe";
 import { TruncatePipe } from '../../../../shared/pipes/truncate-pipe';
 @Component({
   selector: 'app-post-card',
-  imports: [DatePipe, ArticleBadge, Selected, DecimalPipe, SlicePipe, TitleCasePipe, ReadingTimePipe, TimeAgoPipe, TruncatePipe],
+  imports: [DatePipe, ArticleBadge, Selected, DecimalPipe, TitleCasePipe, ReadingTimePipe, TimeAgoPipe, TruncatePipe],
   templateUrl: './post-card.html',
   styleUrl: './post-card.scss',
 })

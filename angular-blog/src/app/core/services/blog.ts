@@ -1,16 +1,19 @@
-import { Injectable, signal } from '@angular/core';
-import { Post, MOCK_POSTS } from '../../features/blog/core/models/post';
-import { of, delay, finalize } from 'rxjs';
+import { Injectable, signal, inject } from '@angular/core';
+import { Post } from '../../features/blog/core/models/post';
+import { map, delay, finalize, Observable } from 'rxjs';
+
+import { HttpClient } from '@angular/common/http';
+
 
 @Injectable({
   providedIn: 'root',
 })
 export class BlogService {
-  // Внутрішній приватний сигнал для збереження статей, який може змінювати тільки сам сервіс
-  private readonly _posts = signal<Post[]>([]);
 
-  private dbPosts: Post[] = [...MOCK_POSTS];
+  private http: HttpClient = inject(HttpClient);
+
   private loadingSignal = signal<boolean>(false);
+
   readonly isLoading = this.loadingSignal.asReadonly();
 
   // Внутрішній приватний сигнал для збереження статей, який може змінювати тільки сам сервіс
@@ -29,41 +32,46 @@ export class BlogService {
   readonly error = this.errorSignal.asReadonly();
 
 
+  getPosts(): Observable<Post[]> {
+    return this.http.get<Post[]>('/api/posts').pipe(
+      map(posts => posts.map(post => ({
+        ...post,
+        date: new Date(post.date) // Convert string to Date object
+      })))
+    );
+  }
+  // Use the '$' suffix convention for Observables
+  private dbPosts$: Observable<Post[]> = this.getPosts();
+
   // Отримання всіх дописів (імітація GET-запиту)
-  loadPosts() {
+  loadPosts(): void {
     this.loadingSignal.set(true);
-    of(this.dbPosts)
+    this.dbPosts$
       .pipe(
-        delay(100), // Імітація затримки мережі .1 сек
+        delay(1500), // Імітація затримки мережі 1.5 сек
         finalize(() => this.loadingSignal.set(false))
       )
-      .subscribe((posts) => {
+      .subscribe((posts: Post[]) => {
         this.postsSignal.set(posts);
       });
   }
-
-  loadPostById(id: number) { // Метод отримання допису за ID
+  // Метод отримання допису за ID
+  loadPostById(id: number): void {
     this.loadingSignal.set(true);
     this.errorSignal.set(null);
     this.selectedPostSignal.set(null); // Очищаємо попередній допис перед новим запитом
-    const foundPost = this.dbPosts.find(post => post.id === id) || null; // Шукаємо допис у нашому масиві
-    of(foundPost)
+    this.dbPosts$
       .pipe(
+        map(posts => posts.find(post => post.id === id) ?? null),
         delay(800), // Імітуємо затримку запиту
         finalize(() => this.loadingSignal.set(false))
       )
-      .subscribe((post) => {
+      .subscribe((post: Post | null) => {
         if (post) {
           this.selectedPostSignal.set(post);
         } else {
           this.errorSignal.set(`Допис з ідентифікатором #${id} не знайдено.`);
         }
       });
-  }
-
-
-  addPost(newPost: Post) {
-    this._posts.update(_posts => [..._posts, newPost]);
-  }
-
+    }
 }
