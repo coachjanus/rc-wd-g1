@@ -1,0 +1,57 @@
+<!-- Фільтр категорій -->
+<!-- <div class="filters">
+    <button (click)="selectedCategory.set('')">Усі</button>
+    <button (click)="selectedCategory.set('Angular')">Angular</button>
+    <button (click)="selectedCategory.set('TypeScript')">TypeScript</button>
+    <button (click)="postsResource.reload()">Оновити</button>
+</div> -->
+<app-posts-header></app-posts-header>
+<!-- Відображення станів -->
+<!-- @if (postsResource.isLoading())
+{
+<p>Завантаження публікацій...</p>
+}
+@else if (postsResource.error())
+{
+<p>Не вдалося завантажити пости. Спробуйте ще раз.</p>
+}
+@else {
+<div class="posts-grid">
+    @for (post of postsResource.value(); track post.id)
+    {
+    <article class="post-card">
+        @if (post.imageUrl) {
+        <img [src]="post.imageUrl" [alt]="post.title" />
+        }
+        <span class="category">{{ post.category }}</span>
+        <h2>{{ post.title }}</h2>
+        <p class="excerpt">{{ post.excerpt }}</p>
+        <div class="meta">
+            <span>Автор: {{ post.author }}</span>
+            <span>{{ post.date | date: 'dd.MM.yyyy' }}</span>
+        </div>
+        <button (click)="likePost(post.id)">
+            {{ post.likesCount }}
+        </button>
+    </article>
+    } @empty {<p>Публікацій у цій категорії поки немає.</p> }
+</div>
+} -->
+
+@if (postsService.isLoading()) {
+ <p>Завантаження...</p>
+ } @else if (postsService.error()) {
+ <p>Помилка завантаження даних.</p>
+ } @else {
+ <div class="posts-grid">
+ @for (post of postsService.posts(); track post.id) {
+ <article class="post-card">
+ @if (post.imageUrl) {<img [src]="post.imageUrl" [alt]="post.title" /> }
+ <h2>{{ post.title }}</h2>
+ <p>{{ post.excerpt }}</p>
+ <small>{{ post.author }} • {{ post.date | date: 'dd.MM.yyyy' }}</small>
+ <button (click)="postsService.likePost(post.id)"> {{ post.likesCount }} </button>
+ </article>
+ } @empty { <p>Постів не знайдено.</p> }
+ </div>
+ }

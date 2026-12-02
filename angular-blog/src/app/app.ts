@@ -1,10 +1,10 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet, ActivatedRoute } from '@angular/router';
+import { RouterOutlet, ActivatedRoute, RouterLink, RouterLinkActive  } from '@angular/router';
 import { Highlight } from './shared/directives/highlight';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Highlight],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Highlight],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

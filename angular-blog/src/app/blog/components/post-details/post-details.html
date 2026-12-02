@@ -1,0 +1,16 @@
+@if (postResource.isLoading()) {
+<p>Завантаження статті...</p>
+} @else if (postResource.error()) {
+<p>Статтю не знайдено або сталася помилка.</p>
+} @else if (postResource.value(); as post) {
+<article>
+    @if (post.imageUrl) {
+    <img [src]="post.imageUrl" [alt]="post.title" />
+    }
+    <span>{{ post.category }}</span>
+    <h1>{{ post.title }}</h1>
+    <p>{{ post.author }} • {{ post.date | date: 'dd.MM.yyyy' }}</p>
+    <div class="content">{{ post.content }}</div>
+    <p> {{ post.likesCount }}</p>
+</article>
+}
