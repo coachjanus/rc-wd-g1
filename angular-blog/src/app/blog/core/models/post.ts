@@ -8,4 +8,15 @@ export interface Post {
     author: string;
     imageUrl?: string;
     likesCount: number;
+    isLiked?: boolean;
 }
+
+export interface CreatePost {
+ title: string;
+ excerpt?: string;
+ category: string;
+ content: string;
+ author: string;
+ imageUrl?: string;
+}
+export type UpdatePost = Partial<CreatePost>;
