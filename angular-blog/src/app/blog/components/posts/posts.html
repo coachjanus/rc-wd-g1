@@ -1,27 +1,38 @@
-<app-posts-header></app-posts-header>
-@if (postsService.isLoading()) {
-<p>Завантаження...</p>
-} @else if (postsService.error()) {
-<p>Помилка завантаження даних.</p>
-} @else {
-<div class="posts-grid">
-    @for (post of postsService.posts(); track post.id) {
-    <article class="post-card">
+<!-- src/app/blog/components/posts/posts.html -->
 
+<app-posts-header></app-posts-header>
+
+@if (postsService.isLoading()) {
+  <p>Завантаження...</p>
+} @else if (postsService.error()) {
+  <p>Помилка завантаження даних.</p>
+} @else {
+  <div class="posts-grid">
+    @for (post of postsService.posts(); track post.id) {
+      <article class="post-card">
         @if (post.imageUrl) {
-        <img [src]="post.imageUrl" [alt]="post.title" />
+          <img [src]="post.imageUrl" [alt]="post.title" />
         }
         <h2>{{ post.title }}</h2>
         <p>{{ post.excerpt }}</p>
         <small>{{ post.author }} • {{ post.date | date: 'dd.MM.yyyy' }}</small>
-        <button type="button" [class.liked]="post.isLiked" [attr.aria-pressed]="post.isLiked"
-            [disabled]="postsService.isLikePending(post.id)" (click)="postsService.toggleLike(post)">
-            {{ post.isLiked ? ' ' : ' ' }} {{ post.likesCount }}
+
+        <button
+          type="button"
+          [class.liked]="post.isLiked"
+          [attr.aria-pressed]="post.isLiked"
+          [disabled]="postsService.isLikePending(post.id)"
+          (click)="postsService.toggleLike(post)"
+        >
+          {{ post.isLiked ? '❤️' : '🤍' }} {{ post.likesCount }}
         </button>
+
         <div style="display: flex; justify-content: space-between; align-items: center;">
-            <a [routerLink]="['/post', post.id]">Читати далі...</a>
+          <a [routerLink]="['/post', post.id]">Читати далі...</a>
         </div>
-    </article>
-    } @empty { <p>Постів не знайдено.</p> }
-</div>
+      </article>
+    } @empty {
+      <p>Постів не знайдено.</p>
+    }
+  </div>
 }

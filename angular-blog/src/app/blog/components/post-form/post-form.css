@@ -1,0 +1,196 @@
+.post-form-container {
+  max-width: 100%;
+  margin: 2rem auto;
+  padding: 2rem;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1e293b;
+}
+
+.post-form-container h1 {
+  margin: 0 0 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.post-form-container > p {
+  font-size: 1rem;
+  color: #475569;
+  margin-bottom: 1rem;
+}
+
+.post-form-container > a {
+  display: inline-block;
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.post-form-container > a:hover {
+  text-decoration: underline;
+}
+
+/* Сама форма */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Обгортка кожного поля */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.field label {
+  font-size: 0.925rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+/* Поля вводу, селект і текстові області */
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0.85rem;
+  font-size: 1rem;
+  font-family: inherit;
+  line-height: 1.5;
+  color: #0f172a;
+  background-color: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* Стан фокусу */
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+/* Стани валідації Angular */
+.field input.ng-invalid.ng-touched,
+.field select.ng-invalid.ng-touched,
+.field textarea.ng-invalid.ng-touched {
+  border-color: #ef4444;
+  background-color: #fef2f2;
+}
+
+.field input.ng-invalid.ng-touched:focus,
+.field select.ng-invalid.ng-touched:focus,
+.field textarea.ng-invalid.ng-touched:focus {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
+.field input.ng-valid.ng-touched,
+.field textarea.ng-valid.ng-touched {
+  border-color: #22c55e;
+}
+
+/* Повідомлення про помилки */
+small.error {
+  color: #dc2626;
+  font-size: 0.825rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+p.error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #dc2626;
+  font-size: 0.925rem;
+  font-weight: 500;
+}
+
+/* Блок кнопок */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.actions button[type="submit"] {
+  padding: 0.7rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #2563eb;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.actions button[type="submit"]:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
+.actions button[type="submit"]:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.actions button[type="submit"]:disabled {
+  background-color: #93c5fd;
+  cursor: not-allowed;
+}
+
+/* Посилання «Скасувати» у вигляді другорядної кнопки */
+.actions a {
+  padding: 0.7rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #475569;
+  background-color: #f1f5f9;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.actions a:hover {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+/* Адаптивність для мобільних екранів */
+@media (max-width: 600px) {
+  .post-form-container {
+    margin: 1rem;
+    padding: 1.25rem;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+}

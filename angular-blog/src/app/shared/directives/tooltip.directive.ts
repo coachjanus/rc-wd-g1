@@ -6,16 +6,20 @@ import { Directive, ElementRef, HostListener, Input, Renderer2, inject } from '@
 })
 export class TooltipDirective {
   @Input() tooltipText = '';
+  
   private el = inject(ElementRef);
   private renderer = inject(Renderer2);
   private tooltipElement: HTMLElement | null = null;
+
   @HostListener('mouseenter') onMouseEnter() {
     if (!this.tooltipText || this.tooltipElement) return;
+
     this.tooltipElement = this.renderer.createElement('span');
     this.renderer.appendChild(
       this.tooltipElement,
       this.renderer.createText(this.tooltipText)
     );
+
     // Базові стилі для тултіпа
     Object.assign(this.tooltipElement!.style, {
       position: 'absolute',
@@ -31,10 +35,10 @@ export class TooltipDirective {
       pointerEvents: 'none',
       zIndex: '1000'
     });
+
     this.renderer.appendChild(this.el.nativeElement, this.tooltipElement);
   }
 
-  
   @HostListener('mouseleave') onMouseLeave() {
     if (this.tooltipElement) {
       this.renderer.removeChild(this.el.nativeElement, this.tooltipElement);

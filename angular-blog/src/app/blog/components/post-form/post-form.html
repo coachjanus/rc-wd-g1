@@ -1,0 +1,129 @@
+
+<section class="post-form-container">
+  <h1>{{ isEditMode() ? 'Редагування поста' : 'Новий пост' }}</h1>
+
+  @if (isEditMode() && details.isLoading()) {
+    <p>Завантаження даних поста...</p>
+  } @else if (isEditMode() && details.error()) {
+    <p class="error">Пост не знайдено або сталася помилка завантаження.</p>
+    <a routerLink="/posts">← Повернутися до списку</a>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <!-- Заголовок -->
+      <div class="field">
+        <label for="title">Заголовок *</label>
+        <input id="title" type="text" formControlName="title" placeholder="Наприклад: Огляд сигналів в Angular" />
+
+        
+        @if (getError(form.controls.title); as errorMsg) {
+          <small class="error">{{ errorMsg }}</small>
+        }
+
+
+        @if (form.controls.title.touched && form.controls.title.errors; as errors) {
+          <small class="error">
+            @if (errors['required']) { Заголовок обов'язковий. }
+            @else if (errors['minlength']) { Мінімум 5 символів. }
+            @else if (errors['maxlength']) { Максимум 120 символів. }
+          </small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="slug">URL-слаг</label>
+        <input id="slug" type="text" formControlName="slug" />
+        <!-- Можна перевизначити текст для конкретного поля -->
+        <app-field-error
+          [control]="form.controls.slug"
+          [customMessages]="{ pattern: 'Дозволені лише латинські літери, цифри та дефіс' }"
+        />
+      </div>
+
+
+      <!-- Категорія -->
+      <div class="field">
+        <label for="category">Категорія *</label>
+        <select id="category" formControlName="category">
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Автор -->
+      <div class="field">
+        <label for="author">Автор *</label>
+        <input id="author" type="text" formControlName="author" placeholder="Ваше ім'я" />
+
+        @if (form.controls.author.touched && form.controls.author.errors; as errors) {
+          <small class="error">
+            @if (errors['required']) { Вкажіть ім'я автора. }
+            @else if (errors['minlength']) { Мінімум 2 символи. }
+          </small>
+        }
+      </div>
+
+      <!-- Короткий опис (необов'язково) -->
+      <div class="field">
+        <label for="excerpt">Короткий опис (необов'язково)</label>
+        <textarea
+          id="excerpt"
+          rows="2"
+          formControlName="excerpt"
+          placeholder="Якщо залишити порожнім, згенерується автоматично з тексту"
+        ></textarea>
+
+        @if (form.controls.excerpt.touched && form.controls.excerpt.hasError('maxlength')) {
+          <small class="error">Максимум 250 символів.</small>
+        }
+      </div>
+
+      <!-- Зображення (необов'язково) -->
+      <div class="field">
+        <label for="imageUrl">URL обкладинки (необов'язково)</label>
+        <input id="imageUrl" type="url" formControlName="imageUrl" placeholder="https://example.com" />
+
+        @if (form.controls.imageUrl.touched && form.controls.imageUrl.hasError('pattern')) {
+          <small class="error">Посилання має починатися з http:// або https://</small>
+        }
+      </div>
+
+      <!-- Основний текст -->
+      <div class="field">
+        <label for="content">Текст статті *</label>
+        <textarea id="content" rows="8" formControlName="content" placeholder="Напишіть текст публікації..."></textarea>
+
+        @if (form.controls.content.touched && form.controls.content.errors; as errors) {
+          <small class="error">
+            @if (errors['required']) { Текст статті обов'язковий. }
+            @else if (errors['minlength']) { Мінімум 20 символів. }
+          </small>
+        }
+      </div>
+
+      @if (submitError()) {
+        <p class="error">{{ submitError() }}</p>
+      }
+
+      @if (hasVisibleErrors()) {
+        <p class="summary">Виправте помилки у формі перед збереженням</p>
+      }
+
+      <div class="actions">
+        <button type="submit" [disabled]="postsService.isSaving()">
+          {{ postsService.isSaving() ? 'Збереження...' : (isEditMode() ? 'Зберегти зміни' : 'Опублікувати') }}
+        </button>
+
+        <a [routerLink]="isEditMode() ? ['/posts', numericId()] : ['/posts']">
+          Скасувати
+        </a>
+      </div>
+    </form>
+  }
+</section>
+
+
+
+
+
+

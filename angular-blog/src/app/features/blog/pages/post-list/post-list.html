@@ -33,7 +33,7 @@
         <div class="blog-posts"  [class.grid-layout]="isGridView()">
           @for (post of filteredPosts(); track post.id) {
             <!-- Виклик дочірнього компонента -->
-            <app-post-card [post]="post"></app-post-card>
+            <post-card [post]="post"></post-card>
             
           } 
           @empty {

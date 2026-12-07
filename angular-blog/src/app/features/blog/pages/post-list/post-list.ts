@@ -1,16 +1,20 @@
 // src/app/features/blog/pages/post-list/post-list.ts
 import { Component, computed, inject, signal, effect   } from '@angular/core';
-
+// імпортуємо інтерфейс, він винесений в окремий файл моделей
+import { Post } from '../../core/models/post';
 import { FormsModule } from '@angular/forms'; // Обов'язково імпортуємо для [(ngModel)]
 import { PostCard } from '../../components/post-card/post-card'; // Імпорт дочірнього компонента
-import { BlogService } from '../../../../core/services/blog'; // Імпорт сервісу для отримання даних
+import { BlogService } from '../../core/services/blog'; // Імпорт сервісу для отримання даних
 
 import { BlogFilter, SortOrder } from '../../components/blog-filter/blog-filter';
+import { AppCounter } from '../../components/blog-filter/app-counter/app-counter';
 
+// Тип для можливих варіантів сортування
+// type SortOrder = 'latest' | 'oldest';
 
 @Component({
   selector: 'post-list',
-  imports: [FormsModule, PostCard, BlogFilter], // Додали FormsModule та PostCard
+  imports: [FormsModule, PostCard, BlogFilter, AppCounter], // Додали FormsModule та PostCard
   templateUrl: './post-list.html',
   styleUrl: './post-list.scss',
 })
@@ -42,7 +46,22 @@ export class PostList {
     }, { allowSignalWrites: true });
   }
 
- 
+  // readonly allPosts = this.blogService.getPosts();
+// 2. Сигнал для збереження поточної обраної категорії ('Всі' за замовчуванням)
+  // readonly selectedCategory = signal<string>('Всі');
+
+  // 1. Новий сигнал для збереження пошукового запиту
+  // readonly searchQuery = signal<string>('');
+
+   // 1. Новий сигнал для збереження типу сортування (за замовчуванням: спочатку нові)
+  // readonly sortBy = signal<SortOrder>('latest');
+
+  // readonly categories = computed(() => {
+  //   const unique = new Set(this.allPosts().map(post => post.category));
+  //   return ['Всі', ...Array.from(unique)];
+  // });
+
+  // 3. Автоматичний перерахунок категорій на основі даних із сервісу
   readonly categories = computed(() => {
     const unique = new Set(this.blogService.posts().map(post => post.category));
     return ['Всі', ...Array.from(unique)];
@@ -84,4 +103,21 @@ export class PostList {
     this.blogService.loadPosts();
   }
 
+  // ngOnInit() {
+  //   this.blogService.loadPosts();
+  // }
+
+  // setCategory(category: string): void {
+  //   this.selectedCategory.set(category);
+  // }
+
+  // Метод для зміни сортування
+  // setSortOrder(order: SortOrder): void {
+  //   this.sortBy.set(order);
+  // }
+
+  //  toggleViewMode(): void {
+  //   this.isGridView = !this.isGridView;
+  // }
 }
+

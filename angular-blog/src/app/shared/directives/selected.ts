@@ -1,4 +1,5 @@
-import { Directive, input, inject, ElementRef } from '@angular/core';
+// src/app/shared/directives/selected.ts
+import {Directive, ElementRef, inject, input} from '@angular/core';
 
 @Directive({
   selector: '[appSelected]',
@@ -8,20 +9,23 @@ import { Directive, input, inject, ElementRef } from '@angular/core';
   },
 })
 export class Selected {
+
   private el = inject(ElementRef);
+
   defaultColor = input('');
+
   appSelected = input('');
 
   onMouseEnter() {
-    this.highlight(this.appSelected() || this.defaultColor() || 'red','white');
+    this.highlight(this.appSelected() || this.defaultColor() || 'red');
   }
 
   onMouseLeave() {
-    this.highlight('', 'black');
+    this.highlight('');
   }
 
-  private highlight(bgcolor: string, color: string) {
-    this.el.nativeElement.style.backgroundColor = bgcolor;
-    this.el.nativeElement.style.color = color;
+  private highlight(color: string) {
+    this.el.nativeElement.style.backgroundColor = color;
   }
 }
+

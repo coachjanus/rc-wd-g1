@@ -1,18 +1,18 @@
-import { Component, input, signal, effect } from '@angular/core';
-
+import { Component, input, signal, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CommentItem } from '../../core/models/comment';
 
 @Component({
   selector: 'app-comments',
-  imports: [FormsModule, CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './comments.html',
-  styleUrl: './comments.scss',
+  styleUrl: './comments.css',
 })
 export class Comments {
   // Отримуємо ID статті від батьківського компонента PostDetailComponent
   postId = input.required<string>();
+
   comments = signal<CommentItem[]>([]);
   authorName = signal<string>('');
   commentText = signal<string>('');
@@ -35,6 +35,7 @@ export class Comments {
   addComment(): void {
     const author = this.authorName().trim();
     const text = this.commentText().trim();
+
     if (!author || !text) {
       return;
     }
@@ -54,8 +55,10 @@ export class Comments {
     const saved = localStorage.getItem('blog_comments');
     const allComments: CommentItem[] = saved ? JSON.parse(saved) : [];
     localStorage.setItem('blog_comments', JSON.stringify([newComment, ...allComments]));
+
     // Очищаємо поля форми
     this.authorName.set('');
     this.commentText.set('');
   }
+
 }

@@ -1,31 +1,43 @@
+<!-- src/app/features/blog/components/post-card/post-card.html -->
 <article class="post-card">
-    @if (post().imageUrl) {
-    <img [src]="post().imageUrl" [alt]="post().title" class="post-image" #myImage
-        (error)="myImage.src = 'assets/images/placeholder.png'">
-    }
-    <div class="post-content">
-        <div class="card-badges-row">
-            <span class="post-category card-tag">{{ post().category }}</span>
-            <!-- Автоматично з'явиться, якщо стаття створена за останні 7 днів -->
-            <app-article-badge type="new" [publishedDate]="post().date" />
-
-            <!-- Автоматично з'явиться, якщо стаття набрала понад 50 переглядів -->
-        </div>
-        <h2 class="post-title">{{ post().title }}</h2>
-
-        <p class="post-excerpt"  [appSelected]="color"  defaultColor="violet">{{ post().excerpt | truncate }}</p>
-
-        <div class="post-meta"><!-- DatePipe (локалізований) + TitleCasePipe для автора -->
-            <p style="color: #555; font-size: 0.9rem;">
-            Автор: <strong>{{ post().author | titlecase }}</strong> •
-            <span class="post-date">{{ post().date | date:'d MMMM y' | titlecase}}</span> • <span class="post-date">{{ post().date |  timeAgo }}</span> •
-            {{ post().content | readingTime }}
-            </p>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <a [href]="'/post/' + post().id"  class="btn-read-more">Читати далі...</a>
-                <!-- DecimalPipe: форматує числа з пробілами між тисячами (наприклад, 1 420) -->
-                <span> {{ post().likesCount | number:'1.0-0' }}</span>
-            </div>
-        </div>
+  @if (post().imageUrl) {
+    <img [src]="post().imageUrl" [alt]="post().title" class="post-image">
+  }
+  
+  <div class="post-content">
+    <div class="card-badges-row">
+      <span class="post-category card-tag">{{ post().category }}</span>
+      <!-- Автоматично з'явиться, якщо стаття створена за останні 7 днів -->
+      <app-article-badge type="new" [publishedDate]= "post().date" />
+      
+      <!-- Автоматично з'явиться, якщо стаття набрала понад 50 переглядів -->
     </div>
+    
+    <!-- Обрізаємо занадто довгий заголовок до 70 символів -->
+      <!-- Підсвічуємо збіги пошукового запиту в заголовку -->
+    <h2 class="post-title">{{ post().title| truncate:70   | highlightSearch:searchQuery() }}"</h2>
+   
+        <!-- Обрізаємо короткий опис до 130 символів за цілими словами -->
+    <p class="post-excerpt" [appSelected]="color"  defaultColor="violet">{{ post().excerpt  | truncate:130  }}</p>
+ 
+    <div class="post-meta">
+      <!-- DatePipe (локалізований) + TitleCasePipe для автора -->
+      <p style="color: #555; font-size: 0.9rem;">
+        Автор: <strong>{{ post().author | titlecase }}</strong> •
+        {{ post().date | date:'d MMMM y' }} •
+        ⏱️ {{ post().content | readingTime }}
+      </p>
+
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <a [routerLink]="['/post', post().id]">Читати далі...</a>
+
+        <!-- DecimalPipe: форматує числа з пробілами між тисячами (наприклад, 1 420) -->
+        <span>❤️ {{ post().likesCount | number:'1.0-0' }}</span>
+      </div>
+
+    </div>
+  </div>
 </article>
+
+
+
