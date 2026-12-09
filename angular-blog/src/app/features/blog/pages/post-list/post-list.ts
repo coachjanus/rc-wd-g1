@@ -7,14 +7,14 @@ import { PostCard } from '../../components/post-card/post-card'; // Імпорт
 import { BlogService } from '../../core/services/blog'; // Імпорт сервісу для отримання даних
 
 import { BlogFilter, SortOrder } from '../../components/blog-filter/blog-filter';
-import { AppCounter } from '../../components/blog-filter/app-counter/app-counter';
+//import { AppCounter } from '../../components/blog-filter/app-counter/app-counter';
 
 // Тип для можливих варіантів сортування
 // type SortOrder = 'latest' | 'oldest';
 
 @Component({
   selector: 'post-list',
-  imports: [FormsModule, PostCard, BlogFilter, AppCounter], // Додали FormsModule та PostCard
+  imports: [FormsModule, PostCard, BlogFilter], // Додали FormsModule та PostCard
   templateUrl: './post-list.html',
   styleUrl: './post-list.scss',
 })

@@ -1,11 +1,7 @@
 <!-- src/app/app.html -->
-<nav>
-  <!-- routerLinkActive додає CSS-клас 'active' для поточного відкритого посилання -->
-  <!-- Щоб застосувати директиву Highlight, додайте її селектор appHighlight як атрибут до елемента: -->
-  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" appHighlight>Головна</a>
-  <a routerLink="/about" routerLinkActive="active" appHighlight>Про нас</a>
-</nav>
 
+<app-top-progress-bar />
+<app-navbar />
 
 <main class="main">
   <div class="content">
