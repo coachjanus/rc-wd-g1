@@ -5,7 +5,8 @@ import { LOCALE_ID } from '@angular/core';
 // Імпортуємо функції для реєстрації локалі
 import { registerLocaleData } from '@angular/common';
 import localeUk from '@angular/common/locales/uk';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { authInterceptor } from './auth/core/interceptors/auth.interceptor';
 
 // Реєструємо українську локаль в Angular
 registerLocaleData(localeUk, 'uk-UA');
@@ -20,10 +21,7 @@ export const appConfig: ApplicationConfig = {
     // 3. Встановлюємо uk-UA локаллю за замовчуванням для всього застосунку
     { provide: LOCALE_ID, useValue: 'uk-UA' }, 
     // provideHttpClient(withFetch(), withInterceptors[...])),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([authInterceptor]))
     // ... решта провайдерів
   ]
 };
-
-
-    

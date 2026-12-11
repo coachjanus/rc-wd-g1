@@ -30,7 +30,6 @@ import { AuthService } from '../../../../core/services/auth.service';
               <span class="field-error">Введіть коректну електронну адресу</span>
             }
           </div>
-
           <!-- Поле Пароль із перемикачем видимості -->
           <div class="form-group">
             <label for="password">Пароль</label>

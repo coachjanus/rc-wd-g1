@@ -1,0 +1,84 @@
+<section class="login-wrapper">
+  <div class="login-card">
+    
+    <h2>{{ pageTitle() }}</h2>
+
+    @if (serverError()) {
+      <div class="alert-error">{{ serverError() }}</div>
+    }
+<!-- (method) AuthForm.onSubmit(): void -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <!-- Поле імені тільки для реєстрації -->
+      @if (!isLoginMode()) {
+        <div class="form-group">
+          <label for="name">Ім'я</label>
+          <input id="name" type="text" formControlName="name" placeholder="Введіть ваше ім'я" />
+
+          @if (hasError('name', 'required')) {
+            <small class="error-text">Ім'я обов'язкове</small>
+          }
+          @if (hasError('name', 'minlength')) {
+            <small class="error-text">Мінімум 2 символи</small>
+          }
+        </div>
+      }
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" type="email" formControlName="email" placeholder="name@example.com" />
+
+        @if (hasError('email', 'required')) {
+          <small class="error-text">Введіть email</small>
+        }
+        @if (hasError('email', 'email')) {
+          <small class="error-text">Некоректний формат email</small>
+        }
+      </div>
+
+      <!-- Пароль -->
+      <div class="form-group">
+        <label for="password">Пароль</label>
+        <input id="password" type="password" formControlName="password" placeholder="••••••••" />
+
+        @if (hasError('password', 'required')) {
+          <small class="error-text">Введіть пароль</small>
+        }
+        @if (hasError('password', 'minlength')) {
+          <small class="error-text">Пароль має містити щонайменше 6 символів</small>
+        }
+      </div>
+
+      <!-- Підтвердження пароля тільки для реєстрації -->
+      @if (!isLoginMode()) {
+        <div class="form-group">
+          <label for="confirmPassword">Підтвердіть пароль</label>
+          <input
+            id="confirmPassword"
+            type="password"
+            formControlName="confirmPassword"
+            placeholder="••••••••"
+          />
+
+          @if (hasError('confirmPassword', 'required')) {
+            <small class="error-text">Підтвердіть пароль</small>
+          }
+          @if (form.hasError('passwordMismatch') && form.controls.confirmPassword.touched) {
+            <small class="error-text">Паролі не збігаються</small>
+          }
+        </div>
+      }
+
+      <button type="submit" [disabled]="isLoading()">
+        {{ isLoading() ? 'Завантаження...' : submitButtonText() }}
+      </button>
+    </form>
+
+    <div class="toggle-mode">
+      <span>{{ isLoginMode() ? 'Ще не маєте акаунту?' : 'Вже зареєстровані?' }}</span>
+      <button type="button" class="link-btn" (click)="toggleMode()">
+        {{ isLoginMode() ? 'Зареєструватися' : 'Увійти' }}
+      </button>
+    </div>
+  </div>
+</section>
