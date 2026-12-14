@@ -1,8 +1,12 @@
+// import { inject } from '@angular/core';
+// import { CanActivateFn, Router } from '@angular/router';
+// import { AuthService } from '../services/auth.service';
+
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { AuthService } from '../services/auth.service';
+import { AuthService, UserRole } from '../services/auth.service';
 
-export const roleGuard = (...allowedRoles: Array<'admin' | 'user'>): CanActivateFn => {
+export const roleGuard = (...allowedRoles: UserRole[]): CanActivateFn => {
   return (_route, state) => {
     const authService = inject(AuthService);
     const router = inject(Router);
@@ -15,6 +19,7 @@ export const roleGuard = (...allowedRoles: Array<'admin' | 'user'>): CanActivate
         queryParams: { returnUrl: state.url },
       });
     }
+
     // 2. Якщо залогінений, але роль не підходить — на сторінку 403
     if (allowedRoles.includes(user.role)) {
       return true;
@@ -23,4 +28,5 @@ export const roleGuard = (...allowedRoles: Array<'admin' | 'user'>): CanActivate
     return router.createUrlTree(['/forbidden']);
   };
 };
+
 

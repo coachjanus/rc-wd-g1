@@ -1,1 +1,51 @@
-<p>profile works!</p>
+<div class="profile-container">
+  <header class="profile-header">
+    <div>
+      <h2>Особистий кабінет</h2>
+      @if (authService.currentUser(); as user) {
+        <p class="user-info">
+          Вітаємо, <strong>{{ user.email }}</strong> (Роль: <span class="badge">{{ user.role }}</span>)
+        </p>
+      }
+    </div>
+    <button class="btn-logout" (click)="authService.logout()">Вийти</button>
+  </header>
+
+  <div class="token-box">
+    <span>Поточний Access Token:</span>
+    <code>{{ currentToken() }}</code>
+  </div>
+
+  <div class="actions-grid">
+    <button class="btn-primary" [disabled]="isLoading()" (click)="fetchSingleData()">
+      1. Звичайний запит
+    </button>
+
+    <button class="btn-primary" [disabled]="isLoading()" (click)="fetchParallelData()">
+      2. 3 паралельні запити (forkJoin)
+    </button>
+
+    <button class="btn-warning" [disabled]="isLoading()" (click)="corruptAccessToken()">
+      3. Зіпсувати Access Token
+    </button>
+
+    <button class="btn-danger" [disabled]="isLoading()" (click)="corruptBothTokens()">
+      4. Зіпсувати обидва токени
+    </button>
+  </div>
+
+  <div class="logs-section">
+    <div class="logs-header">
+      <h3>Лог запитів</h3>
+      <button class="btn-clear" (click)="clearLogs()">Очистити</button>
+    </div>
+
+    <div class="logs-console">
+      @for (log of logs(); track $index) {
+        <div class="log-line">{{ log }}</div>
+      } @empty {
+        <div class="log-empty">Натисніть кнопку вище, щоб протестувати запити...</div>
+      }
+    </div>
+  </div>
+</div>

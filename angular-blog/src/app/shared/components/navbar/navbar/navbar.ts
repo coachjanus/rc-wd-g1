@@ -1,7 +1,7 @@
 // Компонент навігації (src/app/shared/components/navbar/navbar.ts)
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '../../../../core/services/auth.service';
+import { AuthService } from '../../../../auth/core/services/auth.service';
 import { HasRoleDirective } from '../../../../core/directives/has-role.directive';
 
 @Component({
@@ -39,6 +39,7 @@ import { HasRoleDirective } from '../../../../core/directives/has-role.directive
           </a>
 
           <!-- Пункти меню лише для авторів та адміністраторів -->
+
           <a
             *appHasRole="['author', 'admin']"
             routerLink="/posts/new"
@@ -50,18 +51,17 @@ import { HasRoleDirective } from '../../../../core/directives/has-role.directive
 
           <a
             *appHasRole="['author', 'admin']"
-            routerLink="/dashboard"
+            routerLink="/profile"
             routerLinkActive="active"
             (click)="closeMobileMenu()"
           >
             Кабінет
           </a>
 
-          <!-- Блок авторизації -->
           <div class="auth-actions">
             @if (authService.isAuthenticated()) {
               <span class="user-badge">
-                {{ authService.currentUser()?.name }}
+                {{ authService.currentUser()?.name || authService.currentUser()?.email }}
                 <small>({{ authService.currentUser()?.role }})</small>
               </span>
 
@@ -79,6 +79,7 @@ import { HasRoleDirective } from '../../../../core/directives/has-role.directive
               </a>
             }
           </div>
+   
         </nav>
       </div>
     </header>

@@ -69,6 +69,14 @@
         </div>
       }
 
+      @if (
+        form.hasError('passwordMismatch') &&
+        form.controls.confirmPassword.touched &&
+        !hasError('confirmPassword', 'required')
+      ) {
+        <small class="error-text">Паролі не збігаються</small>
+      }
+
       <button type="submit" [disabled]="isLoading()">
         {{ isLoading() ? 'Завантаження...' : submitButtonText() }}
       </button>

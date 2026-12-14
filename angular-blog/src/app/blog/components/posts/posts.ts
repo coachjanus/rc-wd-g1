@@ -11,6 +11,7 @@ import { RouterLink } from '@angular/router';
   standalone: true,
   imports: [DatePipe, PostsHeaderComponent, RouterLink],
   templateUrl: './posts.html',
+  styleUrl: './posts.scss',
 })
 export class PostsComponent {
   readonly postsService = inject(PostsService);
