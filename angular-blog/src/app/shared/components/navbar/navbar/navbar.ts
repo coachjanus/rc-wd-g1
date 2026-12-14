@@ -3,7 +3,6 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../../auth/core/services/auth.service';
 import { HasRoleDirective } from '../../../../core/directives/has-role.directive';
-
 @Component({
   selector: 'app-navbar',
   standalone: true,

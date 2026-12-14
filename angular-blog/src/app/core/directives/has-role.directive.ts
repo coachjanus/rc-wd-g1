@@ -6,8 +6,8 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { UserRole } from '../../core/guards/role.guard';
-import { AuthService } from '../../core/services/auth.service';
+
+import { AuthService, UserRole } from '../../auth/core/services/auth.service';
 
 @Directive({
   selector: '[appHasRole]',
@@ -17,6 +17,7 @@ export class HasRoleDirective {
   private readonly templateRef = inject(TemplateRef<unknown>);
   private readonly viewContainer = inject(ViewContainerRef);
   private readonly authService = inject(AuthService);
+
 
   // Основний вхідний сигнал: роль або масив ролей
   appHasRole = input.required<UserRole | UserRole[]>();

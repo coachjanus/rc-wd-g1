@@ -77,6 +77,13 @@
       "email": "editor@test.com",
       "password": "editor123",
       "role": "author"
+    },
+    {
+      "id": "a536b33f-cd3f-401a-bae0-b38301ea05a7",
+      "name": "John Doe",
+      "email": "jd@my.com",
+      "password": "hello12",
+      "role": "author"
     }
   ]
 }
