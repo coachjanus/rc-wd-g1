@@ -3,7 +3,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { AuthService, UserRole } from './auth/core/services/auth.service';
-import { authGuard } from './auth/core/guards/auth.guards';
+import { authGuard, guestGuard } from './auth/core/guards/auth.guards';
 
 export const roleGuard = (allowedRoles: UserRole | UserRole[]): CanActivateFn => {
   const roles = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
@@ -70,6 +70,7 @@ export const routes: Routes = [
   // компонент сторінки входу
   {
     path: 'login',
+    canActivate: [guestGuard], // <-- Захист від повторного входу
     loadComponent: () => import('./auth/components/auth-form/auth-form').then((m) => m.default),
     title: 'Вхід',
   },
@@ -79,6 +80,12 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/components/profile/profile'),
     title: 'Профіль',
   },
+
+  // { 
+  //   path: 'admin', 
+  //   canActivate: [authGuard, roleGuard('admin')],
+  //   loadComponent: () => import('./features/admin/admin.component') 
+  // },
   //   {
   //   path: 'profile',
   //   canActivate: [authGuard, roleGuard(['author', 'admin'])],

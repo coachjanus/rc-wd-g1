@@ -1,4 +1,3 @@
-
 <section class="post-form-container">
   <h1>{{ isEditMode() ? 'Редагування поста' : 'Новий пост' }}</h1>
 
@@ -12,33 +11,33 @@
       <!-- Заголовок -->
       <div class="field">
         <label for="title">Заголовок *</label>
-        <input id="title" type="text" formControlName="title" placeholder="Наприклад: Огляд сигналів в Angular" />
-
-        
-        @if (getError(form.controls.title); as errorMsg) {
-          <small class="error">{{ errorMsg }}</small>
-        }
-
-
-        @if (form.controls.title.touched && form.controls.title.errors; as errors) {
-          <small class="error">
-            @if (errors['required']) { Заголовок обов'язковий. }
-            @else if (errors['minlength']) { Мінімум 5 символів. }
-            @else if (errors['maxlength']) { Максимум 120 символів. }
-          </small>
-        }
-      </div>
-
-      <div class="field">
-        <label for="slug">URL-слаг</label>
-        <input id="slug" type="text" formControlName="slug" />
-        <!-- Можна перевизначити текст для конкретного поля -->
+        <input
+          id="title"
+          type="text"
+          formControlName="title"
+          placeholder="Наприклад: Огляд сигналів в Angular"
+        />
         <app-field-error
-          [control]="form.controls.slug"
-          [customMessages]="{ pattern: 'Дозволені лише латинські літери, цифри та дефіс' }"
+          [control]="form.controls.title"
+          [customMessages]="{
+            required: 'Заголовок обов\'язковий.',
+            minlength: 'Мінімум 5 символів.',
+            maxlength: 'Максимум 120 символів.'
+          }"
         />
       </div>
 
+      <!-- URL-слаг -->
+      <div class="field">
+        <label for="slug">URL-слаг</label>
+        <input id="slug" type="text" formControlName="slug" />
+        <app-field-error
+          [control]="form.controls.slug"
+          [customMessages]="{
+            pattern: 'Дозволені лише латинські літери, цифри та дефіс'
+          }"
+        />
+      </div>
 
       <!-- Категорія -->
       <div class="field">
@@ -48,19 +47,25 @@
             <option [value]="cat">{{ cat }}</option>
           }
         </select>
+        <app-field-error [control]="form.controls.category" />
       </div>
 
       <!-- Автор -->
       <div class="field">
         <label for="author">Автор *</label>
-        <input id="author" type="text" formControlName="author" placeholder="Ваше ім'я" />
-
-        @if (form.controls.author.touched && form.controls.author.errors; as errors) {
-          <small class="error">
-            @if (errors['required']) { Вкажіть ім'я автора. }
-            @else if (errors['minlength']) { Мінімум 2 символи. }
-          </small>
-        }
+        <input
+          id="author"
+          type="text"
+          formControlName="author"
+          placeholder="Ваше ім'я"
+        />
+        <app-field-error
+          [control]="form.controls.author"
+          [customMessages]="{
+            required: 'Вкажіть ім\'я автора.',
+            minlength: 'Мінімум 2 символи.'
+          }"
+        />
       </div>
 
       <!-- Короткий опис (необов'язково) -->
@@ -72,33 +77,47 @@
           formControlName="excerpt"
           placeholder="Якщо залишити порожнім, згенерується автоматично з тексту"
         ></textarea>
-
-        @if (form.controls.excerpt.touched && form.controls.excerpt.hasError('maxlength')) {
-          <small class="error">Максимум 250 символів.</small>
-        }
+        <app-field-error
+          [control]="form.controls.excerpt"
+          [customMessages]="{
+            maxlength: 'Максимум 250 символів.'
+          }"
+        />
       </div>
 
       <!-- Зображення (необов'язково) -->
       <div class="field">
         <label for="imageUrl">URL обкладинки (необов'язково)</label>
-        <input id="imageUrl" type="url" formControlName="imageUrl" placeholder="https://example.com" />
-
-        @if (form.controls.imageUrl.touched && form.controls.imageUrl.hasError('pattern')) {
-          <small class="error">Посилання має починатися з http:// або https://</small>
-        }
+        <input
+          id="imageUrl"
+          type="url"
+          formControlName="imageUrl"
+          placeholder="https://example.com"
+        />
+        <app-field-error
+          [control]="form.controls.imageUrl"
+          [customMessages]="{
+            pattern: 'Посилання має починатися з http:// або https://'
+          }"
+        />
       </div>
 
       <!-- Основний текст -->
       <div class="field">
         <label for="content">Текст статті *</label>
-        <textarea id="content" rows="8" formControlName="content" placeholder="Напишіть текст публікації..."></textarea>
-
-        @if (form.controls.content.touched && form.controls.content.errors; as errors) {
-          <small class="error">
-            @if (errors['required']) { Текст статті обов'язковий. }
-            @else if (errors['minlength']) { Мінімум 20 символів. }
-          </small>
-        }
+        <textarea
+          id="content"
+          rows="8"
+          formControlName="content"
+          placeholder="Напишіть текст публікації..."
+        ></textarea>
+        <app-field-error
+          [control]="form.controls.content"
+          [customMessages]="{
+            required: 'Текст статті обов\'язковий.',
+            minlength: 'Мінімум 20 символів.'
+          }"
+        />
       </div>
 
       @if (submitError()) {
@@ -121,9 +140,3 @@
     </form>
   }
 </section>
-
-
-
-
-
-

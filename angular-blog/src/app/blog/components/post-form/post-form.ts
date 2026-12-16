@@ -1,10 +1,9 @@
-
-// Компонент форми (post-form.component.ts)
+// Компонент форми (post-form.ts)
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { PostsService } from '../../core/services/posts.service';
-import { getControlErrorMessage } from '../../../shared/helpers/msg';
+
 import { FieldError } from '../field-error/field-error';
 import { toControlErrorSignal } from '../../../shared/helpers/form-error.signal';
 
@@ -36,11 +35,33 @@ export class PostForm {
   // Завантажуємо пост, якщо це режим редагування
   readonly details = this.postsService.getPostDetails(this.numericId);
 
+  // Щоб повідомлення в toControlErrorSignal(...) для банера hasVisibleErrors() збігалися з [customMessages] у шаблоні (або якщо ви захочете перевикористати об'єкти повідомлень без дублювання), винесіть їх у константу ERROR_MESSAGES у компоненті:
+  protected readonly errorMessages = {
+    title: {
+      required: 'Заголовок обов\'язковий.',
+      minlength: 'Мінімум 5 символів.',
+      maxlength: 'Максимум 120 символів.',
+    },
+    slug: {
+      pattern: 'Дозволені лише латинські літери, цифри та дефіс',
+    },
+    author: {
+      required: 'Вкажіть ім\'я автора.',
+      minlength: 'Мінімум 2 символи.',
+    },
+    excerpt: {
+      maxlength: 'Максимум 250 символів.',
+    },
+    imageUrl: {
+      pattern: 'Посилання має починатися з http:// або https://',
+    },
+    content: {
+      required: 'Текст статті обов\'язковий.',
+      minlength: 'Мінімум 20 символів.',
+    },
+  } as const;
+
   readonly submitError = signal<string | null>(null);
-
-  // У класі компонента
-  getError = getControlErrorMessage;  
-
   readonly categories = ['Angular', 'TypeScript', 'JavaScript', 'CSS'];
 
   readonly form = this.fb.group({
@@ -71,20 +92,42 @@ export class PostForm {
     });
   }
 
-   // Реактивні сигнали помилок для кожного контрола
+  // Реактивні сигнали помилок для кожного контрола
   protected readonly titleError = toControlErrorSignal(this.form.controls.title, {
     minlength: 'Заголовок має містити щонайменше 5 символів',
   });
+  // Додайте сигнали для решти контролів у компонент, щоб hasVisibleErrors() враховував усю форму:
   protected readonly slugError = toControlErrorSignal(this.form.controls.slug, {
     pattern: 'Дозволені лише латинські літери, цифри та дефіс',
   });
   protected readonly categoryError = toControlErrorSignal(this.form.controls.category);
 
+  protected readonly authorError = toControlErrorSignal(this.form.controls.author, {
+    required: 'Вкажіть ім\'я автора.',
+    minlength: 'Мінімум 2 символи.',
+  });
+  protected readonly excerptError = toControlErrorSignal(this.form.controls.excerpt, {
+    maxlength: 'Максимум 250 символів.',
+  });
+  protected readonly imageUrlError = toControlErrorSignal(this.form.controls.imageUrl, {
+    pattern: 'Посилання має починатися з http:// або https://',
+  });
+  protected readonly contentError = toControlErrorSignal(this.form.controls.content, {
+    required: 'Текст статті обов\'язковий.',
+    minlength: 'Мінімум 20 символів.',
+  });
   // Зручно комбінувати в computed()
-  protected readonly hasVisibleErrors = computed(
-    () => Boolean(this.titleError() || this.slugError() || this.categoryError()),
+  protected readonly hasVisibleErrors = computed(() =>
+    Boolean(
+      this.titleError() ||
+      this.slugError() ||
+      this.categoryError() ||
+      this.authorError() ||
+      this.excerptError() ||
+      this.imageUrlError() ||
+      this.contentError()
+    )
   );
-
   async onSubmit(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -120,41 +163,3 @@ export class PostForm {
     }
   }
 }
-
-
-
-
-
-
-
-
-
-// // validation-messages.ts
-// import { ValidationErrors } from '@angular/forms';
-
-// export const DEFAULT_ERROR_MESSAGES: Record<string, (err: any) => string> = {
-//   required: () => "Це поле обов'язкове",
-//   email: () => 'Введіть коректну електронну адресу',
-//   minlength: (err) => `Мінімальна довжина — ${err.requiredLength} символів (зараз ${err.actualLength})`,
-//   maxlength: (err) => `Максимальна довжина — ${err.requiredLength} символів`,
-//   min: (err) => `Значення має бути не меншим за ${err.min}`,
-//   max: (err) => `Значення має бути не більшим за ${err.max}`,
-//   pattern: () => 'Невірний формат даних',
-//   serverError: (err) => (typeof err === 'string' ? err : 'Помилка перевірки на сервері'),
-// };
-// export function resolveErrorMessage(
-//   errors: ValidationErrors | null,
-//   customMessages?: Record<string, string>,
-// ): string | null {
-//   if (!errors) return null;
-
-//   const firstKey = Object.keys(errors)[0];
-//   if (!firstKey) return null;
-
-//   if (customMessages?.[firstKey]) {
-//     return customMessages[firstKey];
-//   }
-
-//   const formatter = DEFAULT_ERROR_MESSAGES[firstKey];
-//   return formatter ? formatter(errors[firstKey]) : 'Некоректне значення';
-// }

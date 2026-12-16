@@ -11,6 +11,8 @@ import { authInterceptor } from './auth/core/interceptors/auth.interceptor';
 // Реєструємо українську локаль в Angular
 registerLocaleData(localeUk, 'uk-UA');
 registerLocaleData(localeUk); // Реєструємо дані української локалі
+
+// У PostForm параметр маршруту приймається як сигнал id = input<string>(). Щоб Angular автоматично передавав :id із URL у цей input(), переконайтеся, що у вашому app.config.ts увімкнено withComponentInputBinding():
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),

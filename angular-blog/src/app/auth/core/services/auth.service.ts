@@ -63,6 +63,19 @@ export class AuthService {
       .pipe(tap((res) => this.handleAuthSuccess(res)));
   }
 
+  updateProfile(data: { name: string }) {
+  return this.http.patch<{ user: User }>('/api/profile', data).pipe(
+    tap(({ user }) => {
+      localStorage.setItem('user', JSON.stringify(user));
+      this._currentUser.set(user);
+    })
+  );
+}
+
+changePassword(data: { currentPassword: string; newPassword: string }) {
+  return this.http.patch<{ message: string }>('/api/profile/password', data);
+}
+
 
 // private readonly SILENT_REFRESH_MS = 10 * 60 * 1000;
 // private readonly REFRESH_COOLDOWN_MS = 30 * 1000;

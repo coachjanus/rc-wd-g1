@@ -25,10 +25,6 @@ const DEFAULT_USERS = [
   { id: '2', name: 'Автор', email: 'author@test.com', password: 'password123', role: 'author' },
   { id: '3', name: 'Юзер', email: 'user@test.com', password: 'password123', role: 'user' }
 ];
-// const DEFAULT_USERS = [
-//   { id: '1', name: 'Адмін', email: 'admin@test.com', password: 'password123', role: 'admin' },
-//   { id: '2', name: 'Юзер', email: 'user@test.com', password: 'password123', role: 'user' }
-// ];
 
 function requireRole(...allowedRoles) {
   return (req, res, next) => {
@@ -163,10 +159,9 @@ app.post('/api/auth/register', async (req, res) => {
   return res.status(201).json({ accessToken, refreshToken, user: toPublicUser(created) });
 });
 
-// Приклад захисту маршрутів за роллю на сервері
-app.post('/api/posts', verifyAccessToken, requireRole('author', 'admin'), async (req, res) => {
-  // Створення нової статті
-});
+
+
+
 
 app.patch('/api/admin/users/:id/role', verifyAccessToken, requireRole('admin'), async (req, res) => {
   const { role } = req.body ?? {};
@@ -242,10 +237,198 @@ function verifyAccessToken(req, res, next) {
   }
 }
 
+// Оновити ім'я користувача
+app.patch('/api/profile', verifyAccessToken, async (req, res) => {
+  const name = String(req.body?.name ?? '').trim();
+  if (name.length < 2) {
+    return res.status(400).json({ message: 'Імʼя має містити щонайменше 2 символи' });
+  }
+
+  const updatedUser = await updateDb((db) => {
+    const user = db.users.find((u) => u.id === req.user.id);
+    if (!user) return null;
+    user.name = name;
+    return toPublicUser(user);
+  });
+
+  if (!updatedUser) {
+    return res.status(404).json({ message: 'Користувача не знайдено' });
+  }
+  return res.json({ user: updatedUser });
+});
+
+
+
+// Змінити пароль
+app.patch('/api/profile/password', verifyAccessToken, async (req, res) => {
+  const { currentPassword, newPassword } = req.body ?? {};
+  if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
+    return res.status(400).json({ message: 'Заповніть обидва поля пароля' });
+  }
+  if (newPassword.length < 6) {
+    return res.status(400).json({ message: 'Новий пароль має містити щонайменше 6 символів' });
+  }
+
+  const status = await updateDb((db) => {
+    const user = db.users.find((u) => u.id === req.user.id);
+    if (!user) return 'not_found';
+    if (user.password !== currentPassword) return 'wrong_password';
+    user.password = newPassword;
+    return 'ok';
+  });
+
+  if (status === 'not_found') {
+    return res.status(404).json({ message: 'Користувача не знайдено' });
+  }
+  if (status === 'wrong_password') {
+    return res.status(400).json({ message: 'Поточний пароль вказано невірно' });
+  }
+  return res.json({ message: 'Пароль успішно змінено' });
+});
+
+
 app.get('/api/profile/data', verifyAccessToken, (req, res) => {
   return res.json({
     secretData: `Привіт, ${req.user.email}! Дані успішно отримано з реального сервера.`
   });
+});
+
+
+
+function makeSlug(text) {
+  return String(text ?? '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function makeExcerpt(excerpt, content) {
+  const cleanExcerpt = String(excerpt ?? '').trim();
+  if (cleanExcerpt) return cleanExcerpt.slice(0, 250);
+  const cleanContent = String(content ?? '').trim();
+  return cleanContent.length > 160
+    ? `${cleanContent.slice(0, 157)}...`
+    : cleanContent;
+}
+
+
+
+// Приклад захисту маршрутів за роллю на сервері
+// app.post('/api/posts', verifyAccessToken, requireRole('author', 'admin'), async (req, res) => {
+// Створення нової статті
+// });
+// Створення поста
+app.post('/api/posts', verifyAccessToken, requireRole('author', 'admin'), async (req, res) => {
+  const { title, slug, category, author, content, excerpt, imageUrl } = req.body ?? {};
+
+  const cleanTitle = String(title ?? '').trim();
+  const cleanCategory = String(category ?? '').trim();
+  const cleanAuthor = String(author ?? '').trim();
+  const cleanContent = String(content ?? '').trim();
+
+  if (cleanTitle.length < 5 || cleanTitle.length > 120) {
+    return res.status(400).json({ message: 'Заголовок має містити від 5 до 120 символів' });
+  }
+  if (!cleanCategory || cleanAuthor.length < 2 || cleanContent.length < 20) {
+    return res.status(400).json({ message: 'Перевірте обовʼязкові поля публікації' });
+  }
+
+  const created = await updateDb((db) => {
+    const nextId = db.posts.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0) + 1;
+    const newPost = {
+      id: nextId,
+      title: cleanTitle,
+      slug: String(slug ?? '').trim() || makeSlug(cleanTitle) || `post-${nextId}`,
+      category: cleanCategory,
+      author: cleanAuthor,
+      authorId: req.user.id,
+      excerpt: makeExcerpt(excerpt, cleanContent),
+      imageUrl: String(imageUrl ?? '').trim() || undefined,
+      content: cleanContent,
+      date: new Date().toISOString(),
+      likesCount: 0,
+      isLiked: false,
+    };
+    db.posts.unshift(newPost);
+    return newPost;
+  });
+
+  return res.status(201).json(created);
+});
+
+// Редагування поста (автор свого поста або admin)
+app.put('/api/posts/:id', verifyAccessToken, requireRole('author', 'admin'), async (req, res) => {
+  const postId = Number(req.params.id);
+  const { title, slug, category, author, content, excerpt, imageUrl } = req.body ?? {};
+
+  const result = await updateDb((db) => {
+    const index = db.posts.findIndex((p) => p.id === postId);
+    if (index === -1) return { status: 404 };
+
+    const existing = db.posts[index];
+    if (req.user.role !== 'admin' && existing.authorId && existing.authorId !== req.user.id) {
+      return { status: 403 };
+    }
+
+    const cleanTitle = title !== undefined ? String(title).trim() : existing.title;
+    const cleanContent = content !== undefined ? String(content).trim() : existing.content;
+
+    if (cleanTitle.length < 5 || cleanTitle.length > 120 || cleanContent.length < 20) {
+      return { status: 400 };
+    }
+
+    const updated = {
+      ...existing,
+      title: cleanTitle,
+      slug: slug !== undefined ? String(slug).trim() || existing.slug : existing.slug,
+      category: category !== undefined ? String(category).trim() : existing.category,
+      author: author !== undefined ? String(author).trim() : existing.author,
+      content: cleanContent,
+      excerpt: excerpt !== undefined ? makeExcerpt(excerpt, cleanContent) : existing.excerpt,
+      imageUrl: imageUrl !== undefined ? String(imageUrl).trim() || undefined : existing.imageUrl,
+    };
+
+    db.posts[index] = updated;
+    return { status: 200, post: updated };
+  });
+
+  if (result.status === 404) {
+    return res.status(404).json({ message: 'Пост не знайдено' });
+  }
+  if (result.status === 403) {
+    return res.status(403).json({ message: 'Можна редагувати лише власні публікації' });
+  }
+  if (result.status === 400) {
+    return res.status(400).json({ message: 'Некоректні дані публікації' });
+  }
+  return res.json(result.post);
+});
+
+// Видалення поста (автор свого поста або admin)
+app.delete('/api/posts/:id', verifyAccessToken, requireRole('author', 'admin'), async (req, res) => {
+  const postId = Number(req.params.id);
+
+  const status = await updateDb((db) => {
+    const index = db.posts.findIndex((p) => p.id === postId);
+    if (index === -1) return 404;
+
+    const existing = db.posts[index];
+    if (req.user.role !== 'admin' && existing.authorId && existing.authorId !== req.user.id) {
+      return 403;
+    }
+
+    db.posts.splice(index, 1);
+    return 204;
+  });
+
+  if (status === 404) {
+    return res.status(404).json({ message: 'Пост не знайдено' });
+  }
+  if (status === 403) {
+    return res.status(403).json({ message: 'Можна видаляти лише власні публікації' });
+  }
+  return res.status(204).send();
 });
 
 app.listen(PORT, () => {
